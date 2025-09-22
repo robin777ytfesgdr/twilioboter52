@@ -1,21 +1,22 @@
-# Use lightweight Python
+# Use official Python 3.11 image
 FROM python:3.11-slim
 
-# Set work directory
+# Set working directory
 WORKDIR /app
 
-# Install dependencies
+# Copy requirements and install dependencies
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-# Copy project files
-COPY . .
+# Copy bot script and users.json
+COPY bot.py .
+COPY users.json .
 
-# Ensure permissions for users.json and error.log
-RUN touch users.json error.log && chmod 666 users.json error.log
+# Ensure proper file permissions
+RUN chmod 644 users.json
 
-# Expose port for Flask
-EXPOSE 5000
+# Set environment variable for timezone (optional)
+ENV TZ=UTC
 
-# Run app
-CMD ["python", "main.py"]
+# Set bot to run in foreground
+CMD ["python", "bot.py"]
